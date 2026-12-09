@@ -1,0 +1,9 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Local settings, editor and OS files
+.env
+.vscode/
+.DS_Store
