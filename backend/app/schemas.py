@@ -20,9 +20,9 @@ class TelemetryCreate(CamelModel):
     satellite_id: str = Field(min_length=1, max_length=50)
     timestamp: str
 
-    # TODO: pydantic coerces "400" -> 400.0, reject that?
-    altitude: float = Field(gt=0)  # km
-    velocity: float = Field(gt=0)  # km/s
+    # strict: otherwise "400" and true get coerced to floats
+    altitude: float = Field(gt=0, strict=True, allow_inf_nan=False)  # km
+    velocity: float = Field(gt=0, strict=True, allow_inf_nan=False)  # km/s
 
     status: Status
 
