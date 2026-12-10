@@ -23,14 +23,12 @@ export function useTelemetry() {
   const [reloadCount, setReloadCount] = useState(0)
 
   useEffect(() => {
-    setLoading(true)
     const controller = new AbortController()
 
     const load = async () => {
       try {
         const newPage = await listTelemetry(query, controller.signal)
         setPage(newPage)
-        // console.log('page', newPage)
         setError(null)
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -54,10 +52,13 @@ export function useTelemetry() {
   }, [query, reloadCount])
 
   const reload = () => {
+    setLoading(true)
     setReloadCount((count) => count + 1)
   }
 
   const updateQuery = (changes: Partial<TelemetryQuery>) => {
+    setLoading(true)
+
     // anything except a page change goes back to page 1
     setQuery((current) => ({ ...current, offset: 0, ...changes }))
   }
