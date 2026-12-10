@@ -49,7 +49,7 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 
-  it('next page', async () => {
+  it('paging + sorting', async () => {
     mockPage(50)
     const user = userEvent.setup()
     render(<App />)
@@ -59,6 +59,15 @@ describe('App', () => {
     await waitFor(() => {
       expect(listTelemetry).toHaveBeenLastCalledWith(
         expect.objectContaining({ offset: 10 }),
+        expect.any(AbortSignal),
+      )
+    })
+
+    // sorting resets to page 1
+    await user.click(screen.getByRole('button', { name: 'Altitude (km)' }))
+    await waitFor(() => {
+      expect(listTelemetry).toHaveBeenLastCalledWith(
+        expect.objectContaining({ sortBy: 'altitude', order: 'desc', offset: 0 }),
         expect.any(AbortSignal),
       )
     })

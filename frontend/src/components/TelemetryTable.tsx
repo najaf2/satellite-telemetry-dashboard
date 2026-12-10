@@ -12,10 +12,20 @@ import {
   TableHead,
   TablePagination,
   TableRow,
+  TableSortLabel,
 } from '@mui/material'
-import type { Telemetry, TelemetryPage, TelemetryQuery } from '../types'
+import type { SortField, Status, Telemetry, TelemetryPage, TelemetryQuery } from '../types'
 
-const STATUS_COLORS: Record<string, 'success' | 'warning' | 'error'> = {
+// `field` doubles as the sortBy value
+const COLUMNS: { field: SortField; label: string; alignRight?: boolean }[] = [
+  { field: 'satelliteId', label: 'Satellite ID' },
+  { field: 'timestamp', label: 'Timestamp' },
+  { field: 'altitude', label: 'Altitude (km)', alignRight: true },
+  { field: 'velocity', label: 'Velocity (km/s)', alignRight: true },
+  { field: 'status', label: 'Health Status' },
+]
+
+const STATUS_COLORS: Record<Status, 'success' | 'warning' | 'error'> = {
   healthy: 'success',
   warning: 'warning',
   critical: 'error',
@@ -29,8 +39,18 @@ interface Props {
   onDelete: (entry: Telemetry) => void
 }
 
-// TODO: sortable columns
 export default function TelemetryTable({ page, query, loading, onQueryChange, onDelete }: Props) {
+  // same column flips the direction, a new column starts desc
+  const handleSort = (field: SortField) => {
+    let order: 'asc' | 'desc' = 'desc'
+
+    if (query.sortBy === field && query.order === 'desc') {
+      order = 'asc'
+    }
+
+    onQueryChange({ sortBy: field, order })
+  }
+
   return (
     <Paper variant="outlined" sx={{ position: 'relative' }}>
       <Backdrop open={loading} sx={{ position: 'absolute', zIndex: 1 }}>
@@ -41,11 +61,17 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Satellite ID</TableCell>
-              <TableCell>Timestamp</TableCell>
-              <TableCell align="right">Altitude (km)</TableCell>
-              <TableCell align="right">Velocity (km/s)</TableCell>
-              <TableCell>Health Status</TableCell>
+              {COLUMNS.map((column) => (
+                <TableCell key={column.field} align={column.alignRight ? 'right' : 'left'}>
+                  <TableSortLabel
+                    active={query.sortBy === column.field}
+                    direction={query.sortBy === column.field ? query.order : 'desc'}
+                    onClick={() => handleSort(column.field)}
+                  >
+                    {column.label}
+                  </TableSortLabel>
+                </TableCell>
+              ))}
               <TableCell /> {/* empty header over the delete buttons */}
             </TableRow>
           </TableHead>
@@ -75,7 +101,7 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
 
             {page.items.length === 0 && !loading && (
               <TableRow>
-                <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                <TableCell colSpan={COLUMNS.length + 1} align="center" sx={{ py: 6 }}>
                   No telemetry matches these filters
                 </TableCell>
               </TableRow>
