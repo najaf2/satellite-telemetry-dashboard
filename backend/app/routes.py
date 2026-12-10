@@ -1,15 +1,50 @@
-from fastapi import APIRouter, HTTPException
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query
 
 from . import storage
-from .schemas import TelemetryCreate, TelemetryRead
+from .schemas import SortField, Status, TelemetryCreate, TelemetryPage, TelemetryRead
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 
+# sortBy value from the API -> dict key
+SORT_FIELDS = {
+    "satelliteId": "satellite_id",
+    "timestamp": "timestamp",
+    "altitude": "altitude",
+    "velocity": "velocity",
+    "status": "status",
+}
 
-@router.get("", response_model=list[TelemetryRead])
-def list_telemetry():
-    # TODO filtering/sorting/paging
-    return storage.all_telemetry()
+
+@router.get("", response_model=TelemetryPage)
+def list_telemetry(
+    satellite_id: str | None = Query(None, alias="satelliteId"),
+    status: Status | None = None,
+    sort_by: SortField = Query("timestamp", alias="sortBy"),
+    order: Literal["asc", "desc"] = "desc",
+    limit: int = Query(10, ge=1),
+    offset: int = Query(0, ge=0),
+):
+    rows = storage.all_telemetry()
+
+    # TODO partial matches?
+    if satellite_id:
+        rows = [row for row in rows if row["satellite_id"] == satellite_id]
+
+    if status:
+        rows = [row for row in rows if row["status"] == status]
+
+    # id as a tiebreak so equal values don't shuffle between pages
+    field = SORT_FIELDS[sort_by]
+    rows = sorted(
+        rows,
+        key=lambda row: (row[field], row["id"]),
+        reverse=(order == "desc"),
+    )
+
+    # return rows[offset : offset + limit]
+    return {"items": rows[offset : offset + limit], "total": len(rows)}
 
 
 @router.post("", status_code=201, response_model=TelemetryRead)

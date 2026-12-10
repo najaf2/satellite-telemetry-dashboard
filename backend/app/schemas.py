@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
 Status = Literal["healthy", "warning", "critical"]
+SortField = Literal["satelliteId", "timestamp", "altitude", "velocity", "status"]
 
 
 class CamelModel(BaseModel):
@@ -41,3 +42,8 @@ class TelemetryCreate(CamelModel):
 class TelemetryRead(TelemetryCreate):
     id: int
 
+
+# one page + total across all pages
+class TelemetryPage(CamelModel):
+    items: list[TelemetryRead]
+    total: int
