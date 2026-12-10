@@ -64,7 +64,7 @@ export default function App() {
               Satellite Telemetry
             </Typography>
             <Typography color="text.secondary">
-              {page.total} entries
+              {page.total} {page.total === 1 ? 'entry' : 'entries'}
             </Typography>
           </Box>
 
