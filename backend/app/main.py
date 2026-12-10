@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .routes import router as telemetry_router
+from .seed import add_demo_data
 
 app = FastAPI(title="Satellite Telemetry API")
 
@@ -14,6 +15,8 @@ app.add_middleware(
 )
 
 app.include_router(telemetry_router)
+
+add_demo_data()
 
 
 @app.get("/health")
