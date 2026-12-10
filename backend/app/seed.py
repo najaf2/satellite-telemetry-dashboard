@@ -35,4 +35,4 @@ def add_demo_data() -> None:
                 status=status,
             )
 
-            storage.add_telemetry(entry.model_dump())
+            storage.add_telemetry(entry.model_dump(by_alias=False))

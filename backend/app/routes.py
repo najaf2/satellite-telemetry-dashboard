@@ -52,8 +52,8 @@ def list_telemetry(
 
 @router.post("", status_code=201, response_model=TelemetryRead)
 def create_telemetry(entry: TelemetryCreate = Body()):
-    # print(entry)
-    return storage.add_telemetry(entry.model_dump())
+    # snake_case keys for storage
+    return storage.add_telemetry(entry.model_dump(by_alias=False))
 
 
 @router.get(

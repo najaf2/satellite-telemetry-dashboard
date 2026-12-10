@@ -12,7 +12,9 @@ class CamelModel(BaseModel):
     # camelCase JSON, snake_case python. Accepts either on input
     model_config = ConfigDict(
         alias_generator=to_camel,
+        validate_by_alias=True,
         validate_by_name=True,
+        serialize_by_alias=True,
         str_strip_whitespace=True,
     )
 
