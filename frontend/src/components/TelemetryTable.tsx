@@ -1,7 +1,9 @@
+import DeleteIcon from '@mui/icons-material/Delete'
 import {
   Backdrop,
   Chip,
   CircularProgress,
+  IconButton,
   Paper,
   Table,
   TableBody,
@@ -11,7 +13,7 @@ import {
   TablePagination,
   TableRow,
 } from '@mui/material'
-import type { TelemetryPage, TelemetryQuery } from '../types'
+import type { Telemetry, TelemetryPage, TelemetryQuery } from '../types'
 
 const STATUS_COLORS: Record<string, 'success' | 'warning' | 'error'> = {
   healthy: 'success',
@@ -24,10 +26,11 @@ interface Props {
   query: TelemetryQuery
   loading: boolean
   onQueryChange: (changes: Partial<TelemetryQuery>) => void
+  onDelete: (entry: Telemetry) => void
 }
 
 // TODO: sortable columns
-export default function TelemetryTable({ page, query, loading, onQueryChange }: Props) {
+export default function TelemetryTable({ page, query, loading, onQueryChange, onDelete }: Props) {
   return (
     <Paper variant="outlined" sx={{ position: 'relative' }}>
       <Backdrop open={loading} sx={{ position: 'absolute', zIndex: 1 }}>
@@ -43,6 +46,7 @@ export default function TelemetryTable({ page, query, loading, onQueryChange }: 
               <TableCell align="right">Altitude (km)</TableCell>
               <TableCell align="right">Velocity (km/s)</TableCell>
               <TableCell>Health Status</TableCell>
+              <TableCell /> {/* empty header over the delete buttons */}
             </TableRow>
           </TableHead>
 
@@ -61,12 +65,17 @@ export default function TelemetryTable({ page, query, loading, onQueryChange }: 
                     sx={{ textTransform: 'capitalize' }}
                   />
                 </TableCell>
+                <TableCell align="right">
+                  <IconButton aria-label="Delete" onClick={() => onDelete(row)}>
+                    <DeleteIcon />
+                  </IconButton>
+                </TableCell>
               </TableRow>
             ))}
 
             {page.items.length === 0 && !loading && (
               <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                   No telemetry yet
                 </TableCell>
               </TableRow>

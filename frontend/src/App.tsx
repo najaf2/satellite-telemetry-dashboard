@@ -2,9 +2,10 @@ import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import { Alert, Box, Button, Container, Snackbar, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
+import DeleteDialog from './components/DeleteDialog'
 import TelemetryForm from './components/TelemetryForm'
 import TelemetryTable from './components/TelemetryTable'
-import type { NewTelemetry } from './types'
+import type { NewTelemetry, Telemetry } from './types'
 import { useTelemetry } from './useTelemetry'
 
 interface Toast {
@@ -21,9 +22,11 @@ export default function App() {
     error,
     reload,
     addEntry,
+    removeEntry,
   } = useTelemetry()
 
   const [formOpen, setFormOpen] = useState(false)
+  const [entryToDelete, setEntryToDelete] = useState<Telemetry | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
 
   const showToast = (message: string, severity: Toast['severity']) => {
@@ -34,6 +37,17 @@ export default function App() {
     // if this throws, the form shows the error
     await addEntry(entry)
     showToast('Entry added', 'success')
+  }
+
+  const handleDelete = async (entry: Telemetry) => {
+    try {
+      await removeEntry(entry.id)
+      showToast('Entry deleted', 'success')
+    } catch (err) {
+      showToast((err as Error).message, 'error')
+    }
+
+    setEntryToDelete(null)
   }
 
   return (
@@ -81,12 +95,21 @@ export default function App() {
           query={query}
           loading={loading}
           onQueryChange={updateQuery}
+          onDelete={setEntryToDelete}
         />
       </Stack>
 
       {/* only mounted while open, so each open starts with fresh state */}
       {formOpen && (
         <TelemetryForm onSubmit={handleAdd} onClose={() => setFormOpen(false)} />
+      )}
+
+      {entryToDelete && (
+        <DeleteDialog
+          entry={entryToDelete}
+          onConfirm={() => handleDelete(entryToDelete)}
+          onCancel={() => setEntryToDelete(null)}
+        />
       )}
 
       <Snackbar open={toast !== null} autoHideDuration={4000} onClose={() => setToast(null)}>

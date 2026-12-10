@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createTelemetry, listTelemetry } from './api'
+import { createTelemetry, deleteTelemetry, listTelemetry } from './api'
 import type { NewTelemetry, TelemetryPage, TelemetryQuery } from './types'
 
 export const DEFAULT_QUERY: TelemetryQuery = {
@@ -64,6 +64,11 @@ export function useTelemetry() {
     reload()
   }
 
+  const removeEntry = async (id: number) => {
+    await deleteTelemetry(id)
+    reload()
+  }
+
   return {
     query,
     updateQuery,
@@ -72,5 +77,6 @@ export function useTelemetry() {
     error,
     reload,
     addEntry,
+    removeEntry,
   }
 }
