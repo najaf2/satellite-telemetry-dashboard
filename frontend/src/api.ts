@@ -1,6 +1,6 @@
 import type { NewTelemetry, Telemetry, TelemetryPage, TelemetryQuery } from './types'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
 export async function listTelemetry(
   query: TelemetryQuery,
@@ -40,7 +40,6 @@ async function request(path: string, options: RequestInit): Promise<Response> {
   let response: Response
 
   try {
-    // console.log(options.method, path)
     response = await fetch(`${API_URL}${path}`, options)
   } catch (error) {
     // aborted by us, not a real failure

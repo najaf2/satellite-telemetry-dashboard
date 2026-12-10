@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      CORS_ORIGINS: http://localhost:8080
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # called from the browser, not the container -> localhost, not backend:8000
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
