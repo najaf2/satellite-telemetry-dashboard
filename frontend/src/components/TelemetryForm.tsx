@@ -91,6 +91,7 @@ export default function TelemetryForm({ onSubmit, onClose }: Props) {
               type="datetime-local"
               value={values.timestamp}
               onChange={(event) => setValue('timestamp', event.target.value)}
+              slotProps={{ inputLabel: { shrink: true } }}
               error={Boolean(errors.timestamp)}
               helperText={errors.timestamp}
             />
