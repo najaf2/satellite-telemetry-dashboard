@@ -131,7 +131,9 @@ export default function TelemetryForm({ onSubmit, onClose }: Props) {
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button type="button" onClick={onClose}>
+            Cancel
+          </Button>
           <Button type="submit" variant="contained" loading={saving}>
             Add entry
           </Button>

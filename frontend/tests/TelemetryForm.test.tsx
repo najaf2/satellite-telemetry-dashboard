@@ -16,7 +16,7 @@ async function fillInValidEntry(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('TelemetryForm', () => {
-  it('shows validation errors', async () => {
+  it('shows errors and sends nothing when the form is invalid', async () => {
     const { onSubmit, user } = renderForm()
 
     await user.click(screen.getByRole('button', { name: 'Add entry' }))
@@ -26,7 +26,7 @@ describe('TelemetryForm', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it('submits', async () => {
+  it('submits valid values as numbers with a UTC timestamp, then closes', async () => {
     const { onSubmit, onClose, user } = renderForm()
 
     await fillInValidEntry(user)
@@ -42,7 +42,17 @@ describe('TelemetryForm', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('server error', async () => {
+  it('closes without submitting when Cancel is clicked', async () => {
+    const { onSubmit, onClose, user } = renderForm()
+
+    await user.type(screen.getByLabelText(/satellite id/i), 'SAT-009')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(onClose).toHaveBeenCalled()
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('stays open and shows the error if the server rejects the entry', async () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error('Server said no'))
     const { onClose, user } = renderForm(onSubmit)
 
