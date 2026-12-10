@@ -1,7 +1,16 @@
+import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import { Alert, Box, Button, Container, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Container, Snackbar, Stack, Typography } from '@mui/material'
+import { useState } from 'react'
+import TelemetryForm from './components/TelemetryForm'
 import TelemetryTable from './components/TelemetryTable'
+import type { NewTelemetry } from './types'
 import { useTelemetry } from './useTelemetry'
+
+interface Toast {
+  message: string
+  severity: 'success' | 'error'
+}
 
 export default function App() {
   const {
@@ -11,7 +20,21 @@ export default function App() {
     loading,
     error,
     reload,
+    addEntry,
   } = useTelemetry()
+
+  const [formOpen, setFormOpen] = useState(false)
+  const [toast, setToast] = useState<Toast | null>(null)
+
+  const showToast = (message: string, severity: Toast['severity']) => {
+    setToast({ message, severity })
+  }
+
+  const handleAdd = async (entry: NewTelemetry) => {
+    // if this throws, the form shows the error
+    await addEntry(entry)
+    showToast('Entry added', 'success')
+  }
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -33,6 +56,9 @@ export default function App() {
           <Stack direction="row" spacing={1}>
             <Button startIcon={<RefreshIcon />} onClick={reload}>
               Refresh
+            </Button>
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setFormOpen(true)}>
+              Add entry
             </Button>
           </Stack>
         </Stack>
@@ -57,6 +83,17 @@ export default function App() {
           onQueryChange={updateQuery}
         />
       </Stack>
+
+      {/* only mounted while open, so each open starts with fresh state */}
+      {formOpen && (
+        <TelemetryForm onSubmit={handleAdd} onClose={() => setFormOpen(false)} />
+      )}
+
+      <Snackbar open={toast !== null} autoHideDuration={4000} onClose={() => setToast(null)}>
+        <Alert severity={toast?.severity} variant="filled" onClose={() => setToast(null)}>
+          {toast?.message}
+        </Alert>
+      </Snackbar>
     </Container>
   )
 }

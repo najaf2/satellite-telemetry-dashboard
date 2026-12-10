@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { listTelemetry } from './api'
-import type { TelemetryPage, TelemetryQuery } from './types'
+import { createTelemetry, listTelemetry } from './api'
+import type { NewTelemetry, TelemetryPage, TelemetryQuery } from './types'
 
 export const DEFAULT_QUERY: TelemetryQuery = {
   satelliteId: '',
@@ -58,6 +58,12 @@ export function useTelemetry() {
     setQuery((current) => ({ ...current, offset: 0, ...changes }))
   }
 
+  // just refetch, the server decides sort order and paging
+  const addEntry = async (entry: NewTelemetry) => {
+    await createTelemetry(entry)
+    reload()
+  }
+
   return {
     query,
     updateQuery,
@@ -65,5 +71,6 @@ export function useTelemetry() {
     loading,
     error,
     reload,
+    addEntry,
   }
 }
