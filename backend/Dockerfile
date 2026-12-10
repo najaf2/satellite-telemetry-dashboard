@@ -1,5 +1,4 @@
-# TODO pin versions
-FROM python:3.13-slim
+FROM python:3.13.18-slim
 
 WORKDIR /app
 

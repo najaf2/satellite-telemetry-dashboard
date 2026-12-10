@@ -1,5 +1,5 @@
 # build the static site
-FROM node:24-alpine AS build
+FROM node:24.24.0-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -10,6 +10,6 @@ COPY . .
 ARG VITE_API_URL=http://localhost:8000
 RUN npm run build
 
-FROM nginx:alpine
+FROM nginx:1.31.11-alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
