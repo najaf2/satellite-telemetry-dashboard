@@ -31,6 +31,14 @@ const STATUS_COLORS: Record<Status, 'success' | 'warning' | 'error'> = {
   critical: 'error',
 }
 
+function formatNumber(value: number) {
+  return value.toLocaleString(undefined, { maximumFractionDigits: 3 })
+}
+
+function formatTime(timestamp: string) {
+  return new Date(timestamp).toLocaleString()
+}
+
 interface Props {
   page: TelemetryPage
   query: TelemetryQuery
@@ -82,9 +90,9 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
             {page.items.map((row) => (
               <TableRow key={row.id} hover>
                 <TableCell>{row.satelliteId}</TableCell>
-                <TableCell>{new Date(row.timestamp).toLocaleString()}</TableCell>
-                <TableCell align="right">{row.altitude.toLocaleString()}</TableCell>
-                <TableCell align="right">{row.velocity.toLocaleString()}</TableCell>
+                <TableCell>{formatTime(row.timestamp)}</TableCell>
+                <TableCell align="right">{formatNumber(row.altitude)}</TableCell>
+                <TableCell align="right">{formatNumber(row.velocity)}</TableCell>
                 <TableCell>
                   <Chip
                     label={row.status}
