@@ -2,6 +2,7 @@ import random
 from datetime import UTC, datetime, timedelta
 
 from . import storage
+from .schemas import TelemetryCreate
 
 # id: (altitude km, velocity km/s), roughly realistic orbits
 SATELLITES = {
@@ -25,14 +26,13 @@ def add_demo_data() -> None:
             timestamp = now - timedelta(hours=hours_ago)
             status = rng.choices(STATUSES, weights=[8, 1, 1])[0]  # mostly healthy
 
-            storage.add_telemetry(
-                {
-                    "satellite_id": satellite_id,
-                    "timestamp": timestamp.isoformat(),
-                    "altitude": round(altitude + rng.uniform(-5, 5), 1),
-                    "velocity": round(velocity + rng.uniform(-0.01, 0.01), 3),
-                    "status": status,
-                }
+            # validated + normalised the same way as a POST
+            entry = TelemetryCreate(
+                satellite_id=satellite_id,
+                timestamp=timestamp.isoformat(),
+                altitude=round(altitude + rng.uniform(-5, 5), 1),
+                velocity=round(velocity + rng.uniform(-0.01, 0.01), 3),
+                status=status,
             )
 
-    # print(f"seeded {len(storage.telemetry)} rows")
+            storage.add_telemetry(entry.model_dump())
