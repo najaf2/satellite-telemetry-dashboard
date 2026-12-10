@@ -13,7 +13,6 @@ allowed_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
 
 app.add_middleware(
     CORSMiddleware,
-    # allow_origins=["http://localhost:5173"],
     allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -24,6 +23,6 @@ app.include_router(telemetry_router)
 add_demo_data()
 
 
-@app.get("/health")
+@app.get("/health", status_code=200, response_model=dict[str, str])
 def health():
     return {"status": "ok"}

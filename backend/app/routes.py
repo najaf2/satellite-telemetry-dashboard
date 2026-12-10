@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Body, HTTPException, Path, Query
 
 from . import storage
 from .schemas import SortField, Status, TelemetryCreate, TelemetryPage, TelemetryRead
@@ -16,13 +16,16 @@ SORT_FIELDS = {
     "status": "status",
 }
 
+# only for the /docs page
+NOT_FOUND = {404: {"description": "Telemetry entry not found"}}
 
-@router.get("", response_model=TelemetryPage)
+
+@router.get("", status_code=200, response_model=TelemetryPage)
 def list_telemetry(
     satellite_id: str | None = Query(None, alias="satelliteId"),
-    status: Status | None = None,
+    status: Status | None = Query(None),
     sort_by: SortField = Query("timestamp", alias="sortBy"),
-    order: Literal["asc", "desc"] = "desc",
+    order: Literal["asc", "desc"] = Query("desc"),
     limit: int = Query(10, ge=1),
     offset: int = Query(0, ge=0),
 ):
@@ -48,13 +51,18 @@ def list_telemetry(
 
 
 @router.post("", status_code=201, response_model=TelemetryRead)
-def create_telemetry(entry: TelemetryCreate):
+def create_telemetry(entry: TelemetryCreate = Body()):
     # print(entry)
     return storage.add_telemetry(entry.model_dump())
 
 
-@router.get("/{telemetry_id}", response_model=TelemetryRead)
-def get_telemetry(telemetry_id: int):
+@router.get(
+    "/{telemetry_id}",
+    status_code=200,
+    response_model=TelemetryRead,
+    responses=NOT_FOUND,
+)
+def get_telemetry(telemetry_id: int = Path()):
     entry = storage.get_telemetry(telemetry_id)
 
     if entry is None:
@@ -63,8 +71,13 @@ def get_telemetry(telemetry_id: int):
     return entry
 
 
-@router.delete("/{telemetry_id}", status_code=204)
-def delete_telemetry(telemetry_id: int) -> None:
+@router.delete(
+    "/{telemetry_id}",
+    status_code=204,
+    response_model=None,
+    responses=NOT_FOUND,
+)
+def delete_telemetry(telemetry_id: int = Path()) -> None:
     deleted = storage.delete_telemetry(telemetry_id)
 
     if not deleted:
