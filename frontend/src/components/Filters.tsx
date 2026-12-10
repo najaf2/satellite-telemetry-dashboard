@@ -28,7 +28,7 @@ export default function Filters({ query, onChange }: Props) {
         select
         label="Health status"
         size="small"
-        sx={{ minWidth: 180 }}
+        sx={{ minWidth: 180, textTransform: 'capitalize' }}
         value={query.status}
         onChange={(event) => onChange({ status: event.target.value as Status | '' })}
       >

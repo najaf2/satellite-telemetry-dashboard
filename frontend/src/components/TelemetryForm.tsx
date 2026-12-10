@@ -119,6 +119,7 @@ export default function TelemetryForm({ onSubmit, onClose }: Props) {
               select
               value={values.status}
               onChange={(event) => setValue('status', event.target.value)}
+              sx={{ textTransform: 'capitalize' }}
             >
               {STATUSES.map((status) => (
                 <MenuItem key={status} value={status} sx={{ textTransform: 'capitalize' }}>
