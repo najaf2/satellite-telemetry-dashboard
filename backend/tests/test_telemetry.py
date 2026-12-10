@@ -1,0 +1,174 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app import storage
+from app.main import app
+from app.seed import add_demo_data
+
+client = TestClient(app)
+
+VALID_ENTRY = {
+    "satelliteId": "SAT-001",
+    "timestamp": "2025-01-01T12:00:00Z",
+    "altitude": 550.5,
+    "velocity": 7.59,
+    "status": "healthy",
+}
+
+
+@pytest.fixture(autouse=True)
+def empty_storage():
+    # start each test without the seeded demo rows
+    storage.telemetry.clear()
+
+
+def add(**changes):
+    """POST a valid entry (with any overrides) and return the JSON."""
+    response = client.post("/telemetry", json={**VALID_ENTRY, **changes})
+    assert response.status_code == 201, response.json()
+    return response.json()
+
+
+def test_create():
+    created = add()
+    assert created == {**VALID_ENTRY, "id": created["id"]}
+
+
+def test_get():
+    created = add()
+
+    response = client.get(f"/telemetry/{created['id']}")
+
+    assert response.status_code == 200
+    assert response.json() == created
+
+
+def test_get_404():
+    assert client.get("/telemetry/999").status_code == 404
+
+
+def test_strip_whitespace():
+    assert add(satelliteId="  SAT-009 ")["satelliteId"] == "SAT-009"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"timestamp": "not a date"},
+        {"timestamp": 1735732800},  # unix time
+        {"timestamp": "1735732800"},
+        {"altitude": 0},
+        {"altitude": -100},
+        {"velocity": -7.5},
+        {"velocity": "7.5"},  # text, not a number
+        {"velocity": True},
+        {"status": "exploded"},
+        {"satelliteId": "   "},
+    ],
+)
+def test_invalid_entries(changes):
+    response = client.post("/telemetry", json={**VALID_ENTRY, **changes})
+    assert response.status_code == 422
+
+
+def test_missing_fields():
+    response = client.post("/telemetry", json={"satelliteId": "SAT-001"})
+    assert response.status_code == 422
+
+
+def total_count(params=None):
+    return client.get("/telemetry", params=params).json()["total"]
+
+
+def test_list_default_page():
+    for _ in range(15):
+        add()
+
+    response = client.get("/telemetry")
+
+    assert response.status_code == 200
+    assert len(response.json()["items"]) == 10
+    assert response.json()["total"] == 15
+
+
+def test_default_order():
+    add(timestamp="2025-01-01T00:00:00Z")
+    add(timestamp="2025-01-02T00:00:00Z")
+
+    entries = client.get("/telemetry").json()["items"]
+    days = [entry["timestamp"][:10] for entry in entries]
+
+    assert days == ["2025-01-02", "2025-01-01"]
+
+
+def test_filters():
+    add(satelliteId="SAT-001", status="healthy")
+    add(satelliteId="SAT-001", status="critical")
+    add(satelliteId="SAT-002", status="critical")
+
+    assert total_count({"satelliteId": "SAT-001"}) == 2
+    assert total_count({"status": "critical"}) == 2
+
+    params = {"satelliteId": "SAT-001", "status": "critical"}
+    both = client.get("/telemetry", params=params).json()["items"]
+    assert len(both) == 1
+    assert both[0]["status"] == "critical"
+
+
+def test_sort():
+    for altitude in [300, 100, 200]:
+        add(altitude=altitude)
+
+    entries = client.get("/telemetry", params={"sortBy": "altitude", "order": "asc"}).json()["items"]
+    altitudes = [entry["altitude"] for entry in entries]
+
+    assert altitudes == [100, 200, 300]
+
+
+def test_pagination():
+    for altitude in [1, 2, 3, 4, 5]:
+        add(altitude=altitude)
+
+    params = {"sortBy": "altitude", "order": "asc", "limit": 2, "offset": 2}
+    response = client.get("/telemetry", params=params)
+    altitudes = [entry["altitude"] for entry in response.json()["items"]]
+
+    assert altitudes == [3, 4]
+    assert response.json()["total"] == 5  # every match, not just this page
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"limit": 0},
+        {"offset": -1},
+        {"sortBy": "password"},
+        {"order": "sideways"},
+        {"status": "exploded"},
+    ],
+)
+def test_bad_query_params(params):
+    assert client.get("/telemetry", params=params).status_code == 422
+
+
+def test_delete():
+    created = add()
+
+    assert client.delete(f"/telemetry/{created['id']}").status_code == 204
+    assert client.get(f"/telemetry/{created['id']}").status_code == 404
+
+
+def test_delete_404():
+    assert client.delete("/telemetry/999").status_code == 404
+
+
+def test_health():
+    assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_seed_data():
+    add_demo_data()
+    assert len(storage.telemetry) == 50
+
+
+# TODO: two POSTs at the same time shouldn't get the same id
