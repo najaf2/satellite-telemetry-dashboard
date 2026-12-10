@@ -3,6 +3,7 @@ import RefreshIcon from '@mui/icons-material/Refresh'
 import { Alert, Box, Button, Container, Snackbar, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import DeleteDialog from './components/DeleteDialog'
+import Filters from './components/Filters'
 import TelemetryForm from './components/TelemetryForm'
 import TelemetryTable from './components/TelemetryTable'
 import type { NewTelemetry, Telemetry } from './types'
@@ -76,6 +77,8 @@ export default function App() {
             </Button>
           </Stack>
         </Stack>
+
+        <Filters query={query} onChange={updateQuery} />
 
         {error && (
           <Alert

@@ -43,10 +43,14 @@ export function useTelemetry() {
       }
     }
 
-    load()
+    // 300ms debounce on the satellite id search
+    const timer = setTimeout(load, 300)
 
     // abort on cleanup or an older response can land after a newer one
-    return () => controller.abort()
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [query, reloadCount])
 
   const reload = () => {

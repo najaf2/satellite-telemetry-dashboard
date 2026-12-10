@@ -76,7 +76,7 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
             {page.items.length === 0 && !loading && (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                  No telemetry yet
+                  No telemetry matches these filters
                 </TableCell>
               </TableRow>
             )}
