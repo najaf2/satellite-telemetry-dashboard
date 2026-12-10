@@ -58,7 +58,7 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
       </Backdrop>
 
       <TableContainer>
-        <Table>
+        <Table size="small">
           <TableHead>
             <TableRow>
               {COLUMNS.map((column) => (
