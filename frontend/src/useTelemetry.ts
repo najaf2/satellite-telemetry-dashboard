@@ -71,7 +71,15 @@ export function useTelemetry() {
 
   const removeEntry = async (id: number) => {
     await deleteTelemetry(id)
-    reload()
+
+    // deleted the only row on this page -> go back a page
+    const wasOnlyRowOnPage = page.items.length === 1 && query.offset > 0
+
+    if (wasOnlyRowOnPage) {
+      updateQuery({ offset: query.offset - query.limit })
+    } else {
+      reload()
+    }
   }
 
   return {
