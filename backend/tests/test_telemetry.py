@@ -9,7 +9,7 @@ client = TestClient(app)
 
 VALID_ENTRY = {
     "satelliteId": "SAT-001",
-    "timestamp": "2025-01-01T12:00:00Z",
+    "timestamp": "2025-01-01T12:00:00.000+00:00",
     "altitude": 550.5,
     "velocity": 7.59,
     "status": "healthy",
@@ -45,6 +45,18 @@ def test_get():
 
 def test_get_404():
     assert client.get("/telemetry/999").status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("sent", "stored"),
+    [
+        ("2025-01-01T14:00:00+02:00", "2025-01-01T12:00:00.000+00:00"),
+        ("2025-01-01T12:00:00Z", "2025-01-01T12:00:00.000+00:00"),
+        ("2025-01-01T12:00:00", "2025-01-01T12:00:00.000+00:00"),  # no timezone means UTC
+    ],
+)
+def test_timestamps_utc(sent, stored):
+    assert add(timestamp=sent)["timestamp"] == stored
 
 
 def test_strip_whitespace():

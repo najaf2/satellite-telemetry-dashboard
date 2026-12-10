@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -30,13 +30,17 @@ class TelemetryCreate(CamelModel):
     @field_validator("timestamp")
     @classmethod
     def check_timestamp(cls, value: str) -> str:
-        # ISO 8601 only, no unix timestamps
+        # ISO 8601 only. UTC + fixed ms precision keeps them sortable as strings
         try:
-            datetime.fromisoformat(value)
+            parsed = datetime.fromisoformat(value)
         except ValueError:
             raise ValueError("must be an ISO 8601 datetime, e.g. 2025-01-01T12:00:00Z")
 
-        return value
+        # no tz -> UTC
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=UTC)
+
+        return parsed.astimezone(UTC).isoformat(timespec="milliseconds")
 
 
 class TelemetryRead(TelemetryCreate):
