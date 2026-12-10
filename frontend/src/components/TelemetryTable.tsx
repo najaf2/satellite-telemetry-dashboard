@@ -72,7 +72,9 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
                   </TableSortLabel>
                 </TableCell>
               ))}
-              <TableCell /> {/* empty header over the delete buttons */}
+
+              {/* empty header over the delete buttons */}
+              <TableCell />
             </TableRow>
           </TableHead>
 
