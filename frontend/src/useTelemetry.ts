@@ -60,7 +60,8 @@ export function useTelemetry() {
     setLoading(true)
 
     // anything except a page change goes back to page 1
-    setQuery((current) => ({ ...current, offset: 0, ...changes }))
+    const offset = changes.offset ?? 0
+    setQuery((current) => ({ ...current, ...changes, offset }))
   }
 
   // just refetch, the server decides sort order and paging
