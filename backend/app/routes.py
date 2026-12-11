@@ -7,15 +7,6 @@ from .schemas import SortField, Status, TelemetryCreate, TelemetryPage, Telemetr
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 
-# sortBy value from the API -> dict key
-SORT_FIELDS = {
-    "satelliteId": "satellite_id",
-    "timestamp": "timestamp",
-    "altitude": "altitude",
-    "velocity": "velocity",
-    "status": "status",
-}
-
 # only for the /docs page
 NOT_FOUND = {404: {"description": "Telemetry entry not found"}}
 
@@ -29,25 +20,16 @@ def list_telemetry(
     limit: int = Query(10, ge=1),
     offset: int = Query(0, ge=0),
 ):
-    rows = storage.all_telemetry()
-
-    # substring match, ignoring case
-    if satellite_id:
-        search = satellite_id.lower()
-        rows = [row for row in rows if search in row["satellite_id"].lower()]
-
-    if status:
-        rows = [row for row in rows if row["status"] == status]
-
-    # id as a tiebreak so equal values don't shuffle between pages
-    field = SORT_FIELDS[sort_by]
-    rows = sorted(
-        rows,
-        key=lambda row: (row[field], row["id"]),
-        reverse=(order == "desc"),
+    items, total = storage.list_telemetry(
+        satellite_id=satellite_id,
+        status=status,
+        sort_by=sort_by,
+        order=order,
+        limit=limit,
+        offset=offset,
     )
 
-    return {"items": rows[offset : offset + limit], "total": len(rows)}
+    return {"items": items, "total": total}
 
 
 @router.post("", status_code=201, response_model=TelemetryRead)

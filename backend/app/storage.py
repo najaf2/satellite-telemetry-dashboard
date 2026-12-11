@@ -1,25 +1,77 @@
 """In-memory only, everything is lost on restart."""
 
-from itertools import count
+import threading
 
-# TODO: swap for sqlite at some point
-telemetry: dict[int, dict] = {}
-ids = count(1)
+telemetry: list[dict] = []
+next_id = 1
+
+# sync endpoints run on a threadpool, two POSTs at once could get the same id
+lock = threading.Lock()
+
+# sortBy value from the API -> dict key
+SORT_FIELDS = {
+    "satelliteId": "satellite_id",
+    "timestamp": "timestamp",
+    "altitude": "altitude",
+    "velocity": "velocity",
+    "status": "status",
+}
 
 
-def all_telemetry() -> list[dict]:
-    return list(telemetry.values())
+def list_telemetry(
+    satellite_id: str | None,
+    status: str | None,
+    sort_by: str,
+    order: str,
+    limit: int,
+    offset: int,
+) -> tuple[list[dict], int]:
+    """Returns (rows for this page, total number of matches)."""
+    rows = telemetry
+
+    # substring match, ignoring case
+    if satellite_id:
+        search = satellite_id.lower()
+        rows = [row for row in rows if search in row["satellite_id"].lower()]
+
+    if status:
+        rows = [row for row in rows if row["status"] == status]
+
+    # id as a tiebreak so equal values don't shuffle between pages
+    field = SORT_FIELDS[sort_by]
+    rows = sorted(
+        rows,
+        key=lambda row: (row[field], row["id"]),
+        reverse=(order == "desc"),
+    )
+
+    return rows[offset : offset + limit], len(rows)
 
 
 def get_telemetry(telemetry_id: int) -> dict | None:
-    return telemetry.get(telemetry_id)
+    for row in telemetry:
+        if row["id"] == telemetry_id:
+            return row
+
+    return None
 
 
 def add_telemetry(entry: dict) -> dict:
-    row = {"id": next(ids), **entry}
-    telemetry[row["id"]] = row
+    global next_id
+
+    with lock:
+        row = {"id": next_id, **entry}
+        telemetry.append(row)
+        next_id += 1
+
     return row
 
 
 def delete_telemetry(telemetry_id: int) -> bool:
-    return telemetry.pop(telemetry_id, None) is not None
+    with lock:
+        for index, row in enumerate(telemetry):
+            if row["id"] == telemetry_id:
+                del telemetry[index]
+                return True
+
+    return False
