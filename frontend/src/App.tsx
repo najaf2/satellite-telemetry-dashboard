@@ -18,7 +18,8 @@ export default function App() {
   const {
     query,
     updateQuery,
-    page,
+    rows,
+    total,
     loading,
     error,
     reload,
@@ -64,7 +65,7 @@ export default function App() {
               Satellite Telemetry
             </Typography>
             <Typography color="text.secondary">
-              {page.total} {page.total === 1 ? 'entry' : 'entries'}
+              {total} {total === 1 ? 'entry' : 'entries'}
             </Typography>
           </Box>
 
@@ -94,7 +95,8 @@ export default function App() {
         )}
 
         <TelemetryTable
-          page={page}
+          rows={rows}
+          total={total}
           query={query}
           loading={loading}
           onQueryChange={updateQuery}

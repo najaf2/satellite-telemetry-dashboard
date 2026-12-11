@@ -11,11 +11,11 @@ export const DEFAULT_QUERY: TelemetryQuery = {
   offset: 0,
 }
 
-const EMPTY_PAGE: TelemetryPage = { items: [], total: 0 }
+const NO_RESULTS: TelemetryPage = { items: [], total: 0 }
 
 export function useTelemetry() {
   const [query, setQuery] = useState<TelemetryQuery>(DEFAULT_QUERY)
-  const [page, setPage] = useState<TelemetryPage>(EMPTY_PAGE)
+  const [result, setResult] = useState<TelemetryPage>(NO_RESULTS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -27,8 +27,8 @@ export function useTelemetry() {
 
     const load = async () => {
       try {
-        const newPage = await listTelemetry(query, controller.signal)
-        setPage(newPage)
+        const newResult = await listTelemetry(query, controller.signal)
+        setResult(newResult)
         setError(null)
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -73,7 +73,7 @@ export function useTelemetry() {
     await deleteTelemetry(id)
 
     // deleted the only row on this page -> go back a page
-    const wasOnlyRowOnPage = page.items.length === 1 && query.offset > 0
+    const wasOnlyRowOnPage = result.items.length === 1 && query.offset > 0
 
     if (wasOnlyRowOnPage) {
       updateQuery({ offset: query.offset - query.limit })
@@ -85,7 +85,8 @@ export function useTelemetry() {
   return {
     query,
     updateQuery,
-    page,
+    rows: result.items,
+    total: result.total,
     loading,
     error,
     reload,

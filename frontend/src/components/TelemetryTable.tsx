@@ -14,7 +14,7 @@ import {
   TableRow,
   TableSortLabel,
 } from '@mui/material'
-import type { SortField, Status, Telemetry, TelemetryPage, TelemetryQuery } from '../types'
+import type { SortField, Status, Telemetry, TelemetryQuery } from '../types'
 
 // `field` doubles as the sortBy value
 const COLUMNS: { field: SortField; label: string; alignRight?: boolean }[] = [
@@ -40,14 +40,22 @@ function formatTime(timestamp: string) {
 }
 
 interface Props {
-  page: TelemetryPage
+  rows: Telemetry[]
+  total: number
   query: TelemetryQuery
   loading: boolean
   onQueryChange: (changes: Partial<TelemetryQuery>) => void
   onDelete: (entry: Telemetry) => void
 }
 
-export default function TelemetryTable({ page, query, loading, onQueryChange, onDelete }: Props) {
+export default function TelemetryTable({
+  rows,
+  total,
+  query,
+  loading,
+  onQueryChange,
+  onDelete,
+}: Props) {
   // same column flips the direction, a new column starts desc
   const handleSort = (field: SortField) => {
     let order: 'asc' | 'desc' = 'desc'
@@ -87,7 +95,7 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
           </TableHead>
 
           <TableBody>
-            {page.items.map((row) => (
+            {rows.map((row) => (
               <TableRow key={row.id} hover>
                 <TableCell>{row.satelliteId}</TableCell>
                 <TableCell>{formatTime(row.timestamp)}</TableCell>
@@ -109,7 +117,7 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
               </TableRow>
             ))}
 
-            {page.items.length === 0 && !loading && (
+            {rows.length === 0 && !loading && (
               <TableRow>
                 <TableCell colSpan={COLUMNS.length + 1} align="center" sx={{ py: 6 }}>
                   No telemetry matches these filters
@@ -122,12 +130,12 @@ export default function TelemetryTable({ page, query, loading, onQueryChange, on
 
       <TablePagination
         component="div"
-        count={page.total}
+        count={total}
         page={query.offset / query.limit}
         rowsPerPage={query.limit}
         rowsPerPageOptions={[10, 25, 50, 100]}
-        onPageChange={(_event, newPage) => {
-          onQueryChange({ offset: newPage * query.limit })
+        onPageChange={(_event, page) => {
+          onQueryChange({ offset: page * query.limit })
         }}
         onRowsPerPageChange={(event) => {
           onQueryChange({ limit: Number(event.target.value) })
