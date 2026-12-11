@@ -29,12 +29,15 @@ def add(**changes):
     return response.json()
 
 
-def test_create():
+# --- POST /telemetry and GET /telemetry/{id} ---
+
+
+def test_create_returns_the_new_entry_with_an_id():
     created = add()
     assert created == {**VALID_ENTRY, "id": created["id"]}
 
 
-def test_get():
+def test_get_by_id():
     created = add()
 
     response = client.get(f"/telemetry/{created['id']}")
@@ -43,7 +46,7 @@ def test_get():
     assert response.json() == created
 
 
-def test_get_404():
+def test_get_missing_id_returns_404():
     assert client.get("/telemetry/999").status_code == 404
 
 
@@ -55,11 +58,11 @@ def test_get_404():
         ("2025-01-01T12:00:00", "2025-01-01T12:00:00.000+00:00"),  # no timezone means UTC
     ],
 )
-def test_timestamps_utc(sent, stored):
+def test_timestamps_are_stored_in_utc(sent, stored):
     assert add(timestamp=sent)["timestamp"] == stored
 
 
-def test_strip_whitespace():
+def test_satellite_id_is_trimmed():
     assert add(satelliteId="  SAT-009 ")["satelliteId"] == "SAT-009"
 
 
@@ -78,21 +81,24 @@ def test_strip_whitespace():
         {"satelliteId": "   "},
     ],
 )
-def test_invalid_entries(changes):
+def test_invalid_entries_are_rejected(changes):
     response = client.post("/telemetry", json={**VALID_ENTRY, **changes})
     assert response.status_code == 422
 
 
-def test_missing_fields():
+def test_missing_fields_are_rejected():
     response = client.post("/telemetry", json={"satelliteId": "SAT-001"})
     assert response.status_code == 422
+
+
+# --- GET /telemetry ---
 
 
 def total_count(params=None):
     return client.get("/telemetry", params=params).json()["total"]
 
 
-def test_list_default_page():
+def test_list_returns_the_first_page_by_default():
     for _ in range(15):
         add()
 
@@ -103,7 +109,7 @@ def test_list_default_page():
     assert response.json()["total"] == 15
 
 
-def test_default_order():
+def test_list_is_newest_first_by_default():
     add(timestamp="2025-01-01T00:00:00Z")
     add(timestamp="2025-01-02T00:00:00Z")
 
@@ -113,7 +119,7 @@ def test_default_order():
     assert days == ["2025-01-02", "2025-01-01"]
 
 
-def test_filters():
+def test_filter_by_satellite_id_and_status():
     add(satelliteId="SAT-001", status="healthy")
     add(satelliteId="SAT-001", status="critical")
     add(satelliteId="SAT-002", status="critical")
@@ -159,8 +165,11 @@ def test_pagination():
         {"status": "exploded"},
     ],
 )
-def test_bad_query_params(params):
+def test_invalid_query_parameters_are_rejected(params):
     assert client.get("/telemetry", params=params).status_code == 422
+
+
+# --- DELETE /telemetry/{id} ---
 
 
 def test_delete():
@@ -170,17 +179,17 @@ def test_delete():
     assert client.get(f"/telemetry/{created['id']}").status_code == 404
 
 
-def test_delete_404():
+def test_delete_missing_id_returns_404():
     assert client.delete("/telemetry/999").status_code == 404
+
+
+# --- Other ---
 
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
 
 
-def test_seed_data():
+def test_demo_data_adds_ten_readings_per_satellite():
     add_demo_data()
     assert len(storage.telemetry) == 50
-
-
-# TODO: two POSTs at the same time shouldn't get the same id

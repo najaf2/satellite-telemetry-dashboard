@@ -46,7 +46,6 @@ def list_telemetry(
         reverse=(order == "desc"),
     )
 
-    # return rows[offset : offset + limit]
     return {"items": rows[offset : offset + limit], "total": len(rows)}
 
 

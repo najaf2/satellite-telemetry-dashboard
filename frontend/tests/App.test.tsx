@@ -30,7 +30,6 @@ beforeEach(() => {
   mockPage(1)
 })
 
-// TODO: test adding an entry
 describe('App', () => {
   it('renders rows from the api', async () => {
     render(<App />)

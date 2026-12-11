@@ -1,5 +1,4 @@
 // keep in sync with backend/app/schemas.py
-// TODO: generate from /openapi.json instead?
 
 export type Status = 'healthy' | 'warning' | 'critical'
 
