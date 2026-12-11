@@ -105,6 +105,7 @@ export default function TelemetryTable({
                   <Chip
                     label={row.status}
                     color={STATUS_COLORS[row.status]}
+                    variant="outlined"
                     size="small"
                     sx={{ textTransform: 'capitalize' }}
                   />
