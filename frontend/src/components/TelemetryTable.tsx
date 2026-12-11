@@ -2,6 +2,8 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import {
   Box,
   Chip,
+  CircularProgress,
+  Fade,
   IconButton,
   LinearProgress,
   Table,
@@ -43,6 +45,7 @@ interface Props {
   total: number
   query: TelemetryQuery
   loading: boolean
+  firstLoad: boolean
   onQueryChange: (changes: Partial<TelemetryQuery>) => void
   onDelete: (entry: Telemetry) => void
 }
@@ -52,6 +55,7 @@ export default function TelemetryTable({
   total,
   query,
   loading,
+  firstLoad,
   onQueryChange,
   onDelete,
 }: Props) {
@@ -68,7 +72,7 @@ export default function TelemetryTable({
 
   return (
     <Box sx={{ position: 'relative' }}>
-      {loading && <LinearProgress sx={{ position: 'absolute', width: '100%' }} />}
+      {loading && !firstLoad && <LinearProgress sx={{ position: 'absolute', width: '100%' }} />}
 
       <TableContainer>
         <Table size="small">
@@ -121,6 +125,18 @@ export default function TelemetryTable({
                   No telemetry matches these filters
                 </TableCell>
               </TableRow>
+            )}
+
+            {firstLoad && (
+              // the 1s delay stops this flashing up if the server's already awake
+              <Fade in style={{ transitionDelay: '1s' }}>
+                <TableRow>
+                  <TableCell colSpan={COLUMNS.length + 1} align="center" sx={{ py: 6 }}>
+                    <CircularProgress sx={{ mb: 2 }} />
+                    <Box>Starting the server… This can take up to a minute on the first visit.</Box>
+                  </TableCell>
+                </TableRow>
+              </Fade>
             )}
           </TableBody>
         </Table>

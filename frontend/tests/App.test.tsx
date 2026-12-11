@@ -52,6 +52,18 @@ describe('App', () => {
 
     expect(await screen.findByText("Can't reach the server")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
+    expect(screen.queryByText(/Starting the server/)).not.toBeInTheDocument()
+  })
+
+  it('shows a spinner while the first request is still waiting, e.g. a sleeping server', async () => {
+    vi.mocked(listTelemetry).mockReturnValue(new Promise(() => {}))
+
+    render(<App />)
+
+    expect(screen.getByRole('progressbar')).toBeInTheDocument()
+    expect(screen.getByText(/Starting the server/)).toBeInTheDocument()
+    expect(screen.getByText('Loading…')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('searches once for a typed satellite ID, after typing pauses', async () => {

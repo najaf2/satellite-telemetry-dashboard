@@ -18,6 +18,7 @@ export function useTelemetry() {
   const [result, setResult] = useState<TelemetryPage>(NO_RESULTS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [hasLoaded, setHasLoaded] = useState(false)
 
   // bump to force a refetch
   const [reloadCount, setReloadCount] = useState(0)
@@ -30,6 +31,7 @@ export function useTelemetry() {
         const newResult = await listTelemetry(query, controller.signal)
         setResult(newResult)
         setError(null)
+        setHasLoaded(true)
       } catch (err) {
         if (!controller.signal.aborted) {
           setError((err as Error).message)
@@ -85,6 +87,7 @@ export function useTelemetry() {
     rows: result.items,
     total: result.total,
     loading,
+    firstLoad: loading && !hasLoaded && !error,
     error,
     reload,
     addEntry,

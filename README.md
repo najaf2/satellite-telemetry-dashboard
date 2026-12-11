@@ -79,13 +79,13 @@ Both parts are on Render's free plan and redeploy whenever `main` is pushed.
 - **Backend:** a Web Service built from `backend/Dockerfile` (root directory `backend`), with `PORT=8000` and `CORS_ORIGINS` set to the dashboard's URL.
 - **Frontend:** a Static Site with root directory `frontend`, build command `npm ci && npm run build` and publish directory `dist`. It needs `VITE_API_URL` pointing at the API, plus `NODE_VERSION=24`.
 
-The catch with the free plan is that the backend goes to sleep after 15 minutes without traffic. The next request wakes it up, which takes about a minute. Waking up is a fresh start, so the data also goes back to the 50 demo readings.
+The catch with the free plan is that the backend goes to sleep after 15 minutes without traffic. The next request wakes it up, which takes about a minute, and the dashboard shows a spinner with a message while that happens. Waking up is a fresh start, so the data also goes back to the 50 demo readings.
 
 ## How to test
 
 ```bash
 cd backend && pytest      # 36 API tests (activate the venv from above first)
-cd frontend && npm test   # 27 tests, the API is mocked so the backend doesn't need to be running
+cd frontend && npm test   # 28 tests, the API is mocked so the backend doesn't need to be running
 ```
 
 To check it by hand:

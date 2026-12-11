@@ -32,6 +32,7 @@ export default function App() {
     rows,
     total,
     loading,
+    firstLoad,
     error,
     reload,
     addEntry,
@@ -85,7 +86,7 @@ export default function App() {
               Satellite Telemetry
             </Typography>
             <Typography color="text.secondary">
-              {total} {total === 1 ? 'entry' : 'entries'}
+              {firstLoad ? 'Loading…' : `${total} ${total === 1 ? 'entry' : 'entries'}`}
             </Typography>
           </Box>
 
@@ -120,6 +121,7 @@ export default function App() {
             total={total}
             query={query}
             loading={loading}
+            firstLoad={firstLoad}
             onQueryChange={updateQuery}
             onDelete={setEntryToDelete}
           />
