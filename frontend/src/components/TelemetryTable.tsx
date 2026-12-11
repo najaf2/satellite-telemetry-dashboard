@@ -1,10 +1,10 @@
 import DeleteIcon from '@mui/icons-material/Delete'
 import {
   Backdrop,
+  Box,
   Chip,
   CircularProgress,
   IconButton,
-  Paper,
   Table,
   TableBody,
   TableCell,
@@ -68,7 +68,7 @@ export default function TelemetryTable({
   }
 
   return (
-    <Paper variant="outlined" sx={{ position: 'relative' }}>
+    <Box sx={{ position: 'relative' }}>
       <Backdrop open={loading} sx={{ position: 'absolute', zIndex: 1 }}>
         <CircularProgress />
       </Backdrop>
@@ -141,6 +141,6 @@ export default function TelemetryTable({
           onQueryChange({ limit: Number(event.target.value) })
         }}
       />
-    </Paper>
+    </Box>
   )
 }

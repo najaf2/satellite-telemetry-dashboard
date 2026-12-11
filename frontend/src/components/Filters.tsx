@@ -31,7 +31,7 @@ export default function Filters({ query, onChange }: Props) {
   }
 
   return (
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ p: 2 }}>
       <TextField
         label="Satellite ID"
         placeholder="e.g. SAT-001"

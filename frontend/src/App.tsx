@@ -1,6 +1,16 @@
 import AddIcon from '@mui/icons-material/Add'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import { Alert, Box, Button, Container, Snackbar, Stack, Typography } from '@mui/material'
+import {
+  Alert,
+  Box,
+  Button,
+  Container,
+  Divider,
+  Paper,
+  Snackbar,
+  Stack,
+  Typography,
+} from '@mui/material'
 import { useState } from 'react'
 import DeleteDialog from './components/DeleteDialog'
 import Filters from './components/Filters'
@@ -89,8 +99,6 @@ export default function App() {
           </Stack>
         </Stack>
 
-        <Filters query={query} onChange={updateQuery} />
-
         {error && (
           <Alert
             severity="error"
@@ -104,14 +112,18 @@ export default function App() {
           </Alert>
         )}
 
-        <TelemetryTable
-          rows={rows}
-          total={total}
-          query={query}
-          loading={loading}
-          onQueryChange={updateQuery}
-          onDelete={setEntryToDelete}
-        />
+        <Paper variant="outlined">
+          <Filters query={query} onChange={updateQuery} />
+          <Divider />
+          <TelemetryTable
+            rows={rows}
+            total={total}
+            query={query}
+            loading={loading}
+            onQueryChange={updateQuery}
+            onDelete={setEntryToDelete}
+          />
+        </Paper>
       </Stack>
 
       {/* only mounted while open, so each open starts with fresh state */}
