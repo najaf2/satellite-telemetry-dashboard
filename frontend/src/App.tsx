@@ -10,6 +10,7 @@ import type { NewTelemetry, Telemetry } from './types'
 import { useTelemetry } from './useTelemetry'
 
 interface Toast {
+  open: boolean
   message: string
   severity: 'success' | 'error'
 }
@@ -29,10 +30,19 @@ export default function App() {
 
   const [formOpen, setFormOpen] = useState(false)
   const [entryToDelete, setEntryToDelete] = useState<Telemetry | null>(null)
-  const [toast, setToast] = useState<Toast | null>(null)
+  const [toast, setToast] = useState<Toast>({
+    open: false,
+    message: '',
+    severity: 'success',
+  })
 
   const showToast = (message: string, severity: Toast['severity']) => {
-    setToast({ message, severity })
+    setToast({ open: true, message, severity })
+  }
+
+  // keep the message or it blanks out mid fade
+  const hideToast = () => {
+    setToast((current) => ({ ...current, open: false }))
   }
 
   const handleAdd = async (entry: NewTelemetry) => {
@@ -117,9 +127,9 @@ export default function App() {
         />
       )}
 
-      <Snackbar open={toast !== null} autoHideDuration={4000} onClose={() => setToast(null)}>
-        <Alert severity={toast?.severity} variant="filled" onClose={() => setToast(null)}>
-          {toast?.message}
+      <Snackbar open={toast.open} autoHideDuration={4000} onClose={hideToast}>
+        <Alert severity={toast.severity} variant="filled" onClose={hideToast}>
+          {toast.message}
         </Alert>
       </Snackbar>
     </Container>
