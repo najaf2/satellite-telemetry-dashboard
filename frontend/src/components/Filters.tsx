@@ -1,4 +1,5 @@
 import { Button, MenuItem, Stack, TextField } from '@mui/material'
+import { useEffect, useState } from 'react'
 import { STATUSES, type Status, type TelemetryQuery } from '../types'
 
 interface Props {
@@ -6,11 +7,26 @@ interface Props {
   onChange: (changes: Partial<TelemetryQuery>) => void
 }
 
-// TODO debounce the search box here instead of in useTelemetry?
 export default function Filters({ query, onChange }: Props) {
-  const hasFilters = query.satelliteId !== '' || query.status !== ''
+  // debounced: the query only updates 300ms after typing stops
+  const [satelliteIdText, setSatelliteIdText] = useState(query.satelliteId)
+
+  useEffect(() => {
+    if (satelliteIdText === query.satelliteId) {
+      return
+    }
+
+    const timer = setTimeout(() => {
+      onChange({ satelliteId: satelliteIdText })
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [satelliteIdText, query.satelliteId, onChange])
+
+  const hasFilters = satelliteIdText !== '' || query.status !== ''
 
   const clearFilters = () => {
+    setSatelliteIdText('')
     onChange({ satelliteId: '', status: '' })
   }
 
@@ -20,8 +36,8 @@ export default function Filters({ query, onChange }: Props) {
         label="Satellite ID"
         placeholder="e.g. SAT-001"
         size="small"
-        value={query.satelliteId}
-        onChange={(event) => onChange({ satelliteId: event.target.value })}
+        value={satelliteIdText}
+        onChange={(event) => setSatelliteIdText(event.target.value)}
       />
 
       <TextField
