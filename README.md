@@ -2,6 +2,8 @@
 
 A FastAPI backend and a React + TypeScript + Material UI dashboard for browsing satellite telemetry. You can filter and sort it, add new readings and delete old ones.
 
+**Live demo:** https://satellite-telemetry-dashboard-1.onrender.com (API docs at https://satellite-telemetry-dashboard-2jji.onrender.com/docs). It's on Render's free tier, so if nobody has opened it in a while the first load takes up to a minute. More on that under [Deployment](#deployment).
+
 ![Dashboard](docs/screenshot.png)
 
 ## Approach
@@ -69,6 +71,15 @@ npm run dev
 There are two environment variables, and the defaults work for local development:
 - `CORS_ORIGINS` (backend) is where the dashboard is served from. Defaults to `http://localhost:5173`.
 - `VITE_API_URL` (frontend) is where the API is. Defaults to `http://localhost:8000`. Vite bakes it in at build time, so changing it means rebuilding.
+
+## Deployment
+
+Both parts are on Render's free plan and redeploy whenever `main` is pushed.
+
+- **Backend:** a Web Service built from `backend/Dockerfile` (root directory `backend`), with `PORT=8000` and `CORS_ORIGINS` set to the dashboard's URL.
+- **Frontend:** a Static Site with root directory `frontend`, build command `npm ci && npm run build` and publish directory `dist`. It needs `VITE_API_URL` pointing at the API, plus `NODE_VERSION=24`.
+
+The catch with the free plan is that the backend goes to sleep after 15 minutes without traffic. The next request wakes it up, which takes about a minute. Waking up is a fresh start, so the data also goes back to the 50 demo readings.
 
 ## How to test
 
