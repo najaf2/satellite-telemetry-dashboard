@@ -10,7 +10,7 @@ import {
   TextField,
 } from '@mui/material'
 import { useState, type FormEvent } from 'react'
-import { STATUSES, type NewTelemetry } from '../types'
+import { STATUSES, type NewTelemetry, type Status } from '../types'
 import { toNewTelemetry, validateForm, type FormErrors, type FormValues } from '../validation'
 
 interface Props {
@@ -28,25 +28,22 @@ function nowAsInputValue() {
   return now.toISOString().slice(0, 16)
 }
 
-// TODO: react-hook-form if this gets any bigger
 export default function TelemetryForm({ onSubmit, onClose }: Props) {
-  const [values, setValues] = useState<FormValues>({
-    satelliteId: '',
-    timestamp: nowAsInputValue(),
-    altitude: '',
-    velocity: '',
-    status: 'healthy',
-  })
   const [errors, setErrors] = useState<FormErrors>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const setValue = (field: keyof FormValues, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }))
-  }
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
+    const form = new FormData(event.currentTarget)
+    const values: FormValues = {
+      satelliteId: String(form.get('satelliteId')),
+      timestamp: String(form.get('timestamp')),
+      altitude: String(form.get('altitude')),
+      velocity: String(form.get('velocity')),
+      status: form.get('status') as Status,
+    }
 
     const newErrors = validateForm(values)
     setErrors(newErrors)
@@ -77,48 +74,45 @@ export default function TelemetryForm({ onSubmit, onClose }: Props) {
             {serverError && <Alert severity="error">{serverError}</Alert>}
 
             <TextField
+              name="satelliteId"
               label="Satellite ID"
               placeholder="e.g. SAT-001"
               autoFocus
-              value={values.satelliteId}
-              onChange={(event) => setValue('satelliteId', event.target.value)}
               error={Boolean(errors.satelliteId)}
               helperText={errors.satelliteId}
             />
 
             <TextField
+              name="timestamp"
               label="Timestamp"
               type="datetime-local"
-              value={values.timestamp}
-              onChange={(event) => setValue('timestamp', event.target.value)}
+              defaultValue={nowAsInputValue()}
               slotProps={{ inputLabel: { shrink: true } }}
               error={Boolean(errors.timestamp)}
               helperText={errors.timestamp}
             />
 
             <TextField
+              name="altitude"
               label="Altitude (km)"
               type="number"
-              value={values.altitude}
-              onChange={(event) => setValue('altitude', event.target.value)}
               error={Boolean(errors.altitude)}
               helperText={errors.altitude}
             />
 
             <TextField
+              name="velocity"
               label="Velocity (km/s)"
               type="number"
-              value={values.velocity}
-              onChange={(event) => setValue('velocity', event.target.value)}
               error={Boolean(errors.velocity)}
               helperText={errors.velocity}
             />
 
             <TextField
+              name="status"
               label="Health status"
               select
-              value={values.status}
-              onChange={(event) => setValue('status', event.target.value)}
+              defaultValue="healthy"
               sx={{ textTransform: 'capitalize' }}
             >
               {STATUSES.map((status) => (
