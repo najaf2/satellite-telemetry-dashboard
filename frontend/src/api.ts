@@ -18,7 +18,11 @@ export async function listTelemetry(
   }
 
   const response = await request(`/telemetry?${params}`, { method: 'GET', signal })
-  return response.json()
+  const items: Telemetry[] = await response.json()
+
+  const total = Number(response.headers.get('X-Total-Count'))
+
+  return { items, total }
 }
 
 export async function createTelemetry(entry: NewTelemetry): Promise<Telemetry> {

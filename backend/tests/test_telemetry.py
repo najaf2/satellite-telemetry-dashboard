@@ -95,25 +95,26 @@ def test_missing_fields_are_rejected():
 
 
 def total_count(params=None):
-    return client.get("/telemetry", params=params).json()["total"]
+    response = client.get("/telemetry", params=params)
+    return int(response.headers["X-Total-Count"])
 
 
-def test_list_returns_the_first_page_by_default():
+def test_list_returns_everything_without_a_limit():
     for _ in range(15):
         add()
 
     response = client.get("/telemetry")
 
     assert response.status_code == 200
-    assert len(response.json()["items"]) == 10
-    assert response.json()["total"] == 15
+    assert len(response.json()) == 15
+    assert response.headers["X-Total-Count"] == "15"
 
 
 def test_list_is_newest_first_by_default():
     add(timestamp="2025-01-01T00:00:00Z")
     add(timestamp="2025-01-02T00:00:00Z")
 
-    entries = client.get("/telemetry").json()["items"]
+    entries = client.get("/telemetry").json()
     days = [entry["timestamp"][:10] for entry in entries]
 
     assert days == ["2025-01-02", "2025-01-01"]
@@ -128,7 +129,7 @@ def test_filter_by_satellite_id_and_status():
     assert total_count({"status": "critical"}) == 2
 
     params = {"satelliteId": "SAT-001", "status": "critical"}
-    both = client.get("/telemetry", params=params).json()["items"]
+    both = client.get("/telemetry", params=params).json()
     assert len(both) == 1
     assert both[0]["status"] == "critical"
 
@@ -154,7 +155,7 @@ def test_sort():
     for altitude in [300, 100, 200]:
         add(altitude=altitude)
 
-    entries = client.get("/telemetry", params={"sortBy": "altitude", "order": "asc"}).json()["items"]
+    entries = client.get("/telemetry", params={"sortBy": "altitude", "order": "asc"}).json()
     altitudes = [entry["altitude"] for entry in entries]
 
     assert altitudes == [100, 200, 300]
@@ -166,10 +167,10 @@ def test_pagination():
 
     params = {"sortBy": "altitude", "order": "asc", "limit": 2, "offset": 2}
     response = client.get("/telemetry", params=params)
-    altitudes = [entry["altitude"] for entry in response.json()["items"]]
+    altitudes = [entry["altitude"] for entry in response.json()]
 
     assert altitudes == [3, 4]
-    assert response.json()["total"] == 5  # every match, not just this page
+    assert response.headers["X-Total-Count"] == "5"  # every match, not just this page
 
 
 @pytest.mark.parametrize(

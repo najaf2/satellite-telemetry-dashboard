@@ -1,9 +1,9 @@
 from typing import Literal
 
-from fastapi import APIRouter, Body, HTTPException, Path, Query
+from fastapi import APIRouter, Body, HTTPException, Path, Query, Response
 
 from . import storage
-from .schemas import SortField, Status, TelemetryCreate, TelemetryPage, TelemetryRead
+from .schemas import SortField, Status, TelemetryCreate, TelemetryRead
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 
@@ -11,15 +11,17 @@ router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 NOT_FOUND = {404: {"description": "Telemetry entry not found"}}
 
 
-@router.get("", status_code=200, response_model=TelemetryPage)
+@router.get("", status_code=200, response_model=list[TelemetryRead])
 def list_telemetry(
+    response: Response,
     satellite_id: str | None = Query(None, alias="satelliteId"),
     status: Status | None = Query(None),
     sort_by: SortField = Query("timestamp", alias="sortBy"),
     order: Literal["asc", "desc"] = Query("desc"),
-    limit: int = Query(10, ge=1),
+    limit: int | None = Query(None, ge=1),
     offset: int = Query(0, ge=0),
 ):
+    # no limit -> everything, per the spec
     items, total = storage.list_telemetry(
         satellite_id=satellite_id,
         status=status,
@@ -29,7 +31,10 @@ def list_telemetry(
         offset=offset,
     )
 
-    return {"items": items, "total": total}
+    # body stays a plain list, so the total goes in a header
+    response.headers["X-Total-Count"] = str(total)
+
+    return items
 
 
 @router.post("", status_code=201, response_model=TelemetryRead)

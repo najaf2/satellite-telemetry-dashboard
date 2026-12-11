@@ -16,6 +16,7 @@ app.add_middleware(
     allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Total-Count"],  # or the frontend can't read it
 )
 
 app.include_router(telemetry_router)

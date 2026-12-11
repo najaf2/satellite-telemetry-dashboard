@@ -47,9 +47,3 @@ class TelemetryCreate(CamelModel):
 
 class TelemetryRead(TelemetryCreate):
     id: int
-
-
-# one page + total across all pages
-class TelemetryPage(CamelModel):
-    items: list[TelemetryRead]
-    total: int

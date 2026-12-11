@@ -23,7 +23,7 @@ def list_telemetry(
     status: str | None,
     sort_by: str,
     order: str,
-    limit: int,
+    limit: int | None,
     offset: int,
 ) -> tuple[list[dict], int]:
     """Returns (rows for this page, total number of matches)."""
@@ -45,7 +45,12 @@ def list_telemetry(
         reverse=(order == "desc"),
     )
 
-    return rows[offset : offset + limit], len(rows)
+    if limit is None:
+        page = rows[offset:]
+    else:
+        page = rows[offset : offset + limit]
+
+    return page, len(rows)
 
 
 def get_telemetry(telemetry_id: int) -> dict | None:
