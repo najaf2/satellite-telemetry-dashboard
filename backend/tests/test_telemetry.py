@@ -133,6 +133,23 @@ def test_filter_by_satellite_id_and_status():
     assert both[0]["status"] == "critical"
 
 
+@pytest.mark.parametrize(
+    ("search", "expected_total"),
+    [
+        ("SAT-001", 1),
+        ("sat-00", 2),  # case-insensitive
+        ("002", 1),  # middle of the id
+        ("ORBIT", 0),
+    ],
+)
+def test_satellite_id_filter_finds_ids_containing_the_text(search, expected_total):
+    add(satelliteId="SAT-001")
+    add(satelliteId="SAT-002")
+    add(satelliteId="OTHER-9")
+
+    assert total_count({"satelliteId": search}) == expected_total
+
+
 def test_sort():
     for altitude in [300, 100, 200]:
         add(altitude=altitude)

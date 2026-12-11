@@ -31,9 +31,10 @@ def list_telemetry(
 ):
     rows = storage.all_telemetry()
 
-    # TODO partial matches?
+    # substring match, ignoring case
     if satellite_id:
-        rows = [row for row in rows if row["satellite_id"] == satellite_id]
+        search = satellite_id.lower()
+        rows = [row for row in rows if search in row["satellite_id"].lower()]
 
     if status:
         rows = [row for row in rows if row["status"] == status]
