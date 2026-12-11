@@ -1,10 +1,9 @@
 import DeleteIcon from '@mui/icons-material/Delete'
 import {
-  Backdrop,
   Box,
   Chip,
-  CircularProgress,
   IconButton,
+  LinearProgress,
   Table,
   TableBody,
   TableCell,
@@ -69,9 +68,7 @@ export default function TelemetryTable({
 
   return (
     <Box sx={{ position: 'relative' }}>
-      <Backdrop open={loading} sx={{ position: 'absolute', zIndex: 1 }}>
-        <CircularProgress />
-      </Backdrop>
+      {loading && <LinearProgress sx={{ position: 'absolute', width: '100%' }} />}
 
       <TableContainer>
         <Table size="small">
